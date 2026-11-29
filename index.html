@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0284C7">
+<title>TMS 3.0 · Mobile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --bg-app: #F0F7FF; --bg-card: #FFFFFF; --bg-soft: #F8FBFF;
+  --bg-hover: #E0F2FE; --bg-active: #BAE6FD; --bg-locked: #F1F5F9;
+  --border: #DBEAFE; --text-dark: #0F172A; --text-muted: #64748B;
+  --text-light: #94A3B8; --primary: #0284C7; --primary-hover: #0369A1;
+  --primary-soft: #E0F2FE; --teal: #0D9488; --teal-hover: #0F766E;
+  --amber: #F59E0B; --rose: #F43F5E;
+  --shadow: 0 2px 8px rgba(2,132,199,0.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-app); color: var(--text-dark);
+  -webkit-tap-highlight-color: transparent; overflow: hidden;
+}
+.hidden { display: none !important; }
+button { font-family: inherit; cursor: pointer; border: none; }
+input, textarea {
+  width: 100%; padding: 10px 12px; margin: 4px 0 10px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-soft); color: var(--text-dark);
+  font-size: 15px; outline: none;
+}
+input:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+label { font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; }
+.row { display: flex; gap: 8px; }
+.row > div { flex: 1; }
+
+.auth-view { display: flex; flex-direction: column; align-items: center;
+  padding: 24px 20px; height: 100%; overflow-y: auto; }
+.auth-logo { font-size: 64px; }
+.auth-tag { font-size: 10px; letter-spacing: 1px; color: var(--primary); font-weight: 700; margin: 4px 0 0; }
+.auth-title { font-size: 30px; margin: 4px 0 18px; }
+.tabs-auth { display: flex; gap: 4px; background: var(--primary-soft);
+  padding: 4px; border-radius: 12px; margin-bottom: 16px; width: 100%; max-width: 380px; }
+.tab-auth { flex: 1; padding: 10px; background: transparent; border-radius: 9px;
+  font-weight: 700; color: var(--text-muted); font-size: 13px; }
+.tab-auth.active { background: #fff; color: var(--primary); box-shadow: var(--shadow); }
+.auth-form { width: 100%; max-width: 380px; }
+.msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+.msg.error { color: var(--rose); } .msg.ok { color: var(--teal); }
+
+.btn-primary, .btn-teal, .btn-rose, .btn-connect {
+  width: 100%; padding: 13px; border-radius: 12px;
+  font-weight: 700; font-size: 14px; color: #fff;
+  box-shadow: var(--shadow); transition: transform .1s;
+}
+.btn-primary { background: var(--primary); }
+.btn-primary:active { background: var(--primary-hover); }
+.btn-teal { background: var(--teal); } .btn-rose { background: var(--rose); }
+.btn-small { padding: 6px 12px; border-radius: 8px; font-size: 12px;
+  font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+.file-btn { display: inline-block; text-align: center; cursor: pointer; }
+.mt { margin-top: 10px; }
+
+#header { display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border); }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo-mini { width: 38px; height: 38px; border-radius: 50%;
+  background: var(--primary-soft); display: flex; align-items: center;
+  justify-content: center; font-size: 20px; }
+.header-left h1 { font-size: 15px; margin: 0; }
+.header-left p { font-size: 11px; margin: 0; color: var(--text-muted); }
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ble-status { font-size: 11px; font-weight: 700; }
+.ble-status.off { color: var(--rose); } .ble-status.on { color: var(--teal); }
+.btn-connect { padding: 6px 12px; border-radius: 8px; font-size: 11px; width: auto; }
+
+#viewDashboard { height: calc(100% - 60px); display: flex; flex-direction: column; }
+.tab-panel { flex: 1; overflow-y: auto; padding: 10px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.section-title { font-size: 11px; font-weight: 800; color: var(--primary); margin: 0 0 10px; }
+.teal-title { color: var(--teal); }
+.muted { font-size: 12px; color: var(--text-muted); }
+.lock-hint { float: right; color: var(--amber); }
+
+.proto { display: flex; align-items: center; gap: 10px; padding: 10px;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--bg-soft); margin-bottom: 6px; cursor: pointer; }
+.proto.selected { border-color: var(--primary); background: var(--bg-active); }
+.proto.locked { cursor: not-allowed; opacity: .7; }
+.proto-info { flex: 1; }
+.proto-info strong { font-size: 13px; }
+.proto-info small { display: block; font-size: 10px; color: var(--text-muted); }
+.proto-radio { font-size: 18px; color: var(--text-muted); }
+.proto.selected .proto-radio { color: var(--primary); }
+
+.control-layout { display: flex; gap: 10px; align-items: center; }
+.ring-wrap { position: relative; width: 136px; height: 136px; flex-shrink: 0; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--border); stroke-width: 10; }
+.ring-fill { fill: none; stroke: var(--teal); stroke-width: 10;
+  stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; }
+.ring-main { font-size: 20px; font-weight: 800; }
+.ring-sub { font-size: 9px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+.ring-pulses { font-size: 10px; font-weight: 700; color: var(--primary); margin-top: 3px; }
+.btns-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; }
+.btn-action { padding: 14px 4px; border-radius: 12px; font-size: 12px;
+  font-weight: 700; color: #fff; }
+.btn-action:disabled { background: #E2E8F0 !important; color: #94A3B8; cursor: not-allowed; }
+.btn-start { background: var(--teal); } .btn-pause { background: var(--amber); }
+.btn-resume { background: var(--primary); } .btn-stop { background: var(--rose); }
+.status-strip { background: var(--bg-soft); padding: 8px; border-radius: 8px;
+  font-size: 11px; color: var(--text-muted); margin-top: 10px; }
+
+.sess-head { display: flex; justify-content: space-between; align-items: center; }
+.sess-stats { background: var(--primary-soft); padding: 6px 10px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; color: var(--primary-hover); margin: 8px 0; }
+.sess-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.sess-table th { background: var(--primary-soft); padding: 6px; text-align: left; font-weight: 700; }
+.sess-table td { padding: 6px; border-bottom: 1px solid var(--border); }
+.sess-table .empty { text-align: center; color: var(--text-light); padding: 14px; }
+.eval-strip { display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg-soft); padding: 8px; border-radius: 8px;
+  margin-top: 10px; font-size: 11px; font-weight: 700; }
+
+.log-box { background: #0F172A; color: #BAE6FD; font-family: monospace;
+  font-size: 11px; padding: 10px; border-radius: 10px;
+  height: 220px; overflow-y: auto; line-height: 1.5; }
+.log-box .ok { color: #6EE7B7; } .log-box .warn { color: #FCD34D; }
+.log-box .err { color: #FCA5A5; }
+
+#bottomNav { display: flex; background: #fff; border-top: 1px solid var(--border);
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom)); }
+.nav-btn { flex: 1; background: transparent; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; padding: 8px 4px; font-size: 18px;
+  color: var(--text-muted); font-weight: 700; }
+.nav-btn span { font-size: 10px; }
+.nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+.modal { position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; z-index: 100; }
+.modal-card { background: #fff; border-radius: 16px; padding: 20px;
+  max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal-card h2 { font-size: 14px; color: var(--primary); margin: 0 0 4px; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+.scale button { padding: 10px; border-radius: 8px; background: var(--bg-soft);
+  border: 1px solid var(--border); font-weight: 700; font-size: 13px; }
+.scale button.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-ghost { width: 100%; padding: 10px; background: transparent;
+  color: var(--text-muted); font-size: 12px; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header id="header" class="hidden">
+  <div class="header-left">
+    <div class="logo-mini">⚡</div>
+    <div><h1>TMS 3.0</h1><p id="headerUser">👤 —</p></div>
+  </div>
+  <div class="header-right">
+    <span id="bleStatus" class="ble-status off">● OFF</span>
+    <button id="btnConnect" class="btn-connect">🔗 Enlazar</button>
+  </div>
+</header>
+
+<main id="viewAuth" class="view auth-view">
+  <div class="auth-logo">⚡</div>
+  <p class="auth-tag">NEUROMODULACIÓN PORTÁTIL</p>
+  <h1 class="auth-title">TMS 3.0</h1>
+  <div class="tabs-auth">
+    <button class="tab-auth active" data-auth="login">Iniciar sesión</button>
+    <button class="tab-auth" data-auth="register">Nuevo Paciente</button>
+  </div>
+  <div id="authLogin" class="auth-form">
+    <label>Usuario</label>
+    <input id="loginUser" type="text" autocomplete="username" placeholder="tu usuario">
+    <label>Contraseña</label>
+    <input id="loginPwd" type="password" autocomplete="current-password" placeholder="••••••">
+    <button id="btnLogin" class="btn-primary">Entrar a consola</button>
+    <p id="loginMsg" class="msg"></p>
+  </div>
+  <div id="authRegister" class="auth-form hidden">
+    <label>Usuario de acceso *</label>
+    <input id="regUser" type="text" placeholder="mínimo 3 caracteres">
+    <label>Contraseña (mín. 6) *</label>
+    <input id="regPwd" type="password" placeholder="••••••">
+    <label>Nombre completo *</label>
+    <input id="regName" type="text">
+    <div class="row">
+      <div><label>Edad *</label><input id="regAge" type="number" min="1" max="120"></div>
+      <div><label>Médico tratante</label><input id="regDoctor" type="text"></div>
+    </div>
+    <label>Diagnóstico principal</label>
+    <input id="regDiag" type="text" value="Migraña con aura">
+    <button id="btnRegister" class="btn-primary">Crear perfil y acceder</button>
+    <p id="regMsg" class="msg"></p>
+  </div>
+</main>
+
+<main id="viewDashboard" class="view hidden">
+  <section id="tabTerapia" class="tab-panel">
+    <div class="card">
+      <p class="section-title">PROTOCOLO CLÍNICO <span id="lockHint" class="lock-hint"></span></p>
+      <div id="protocolList"></div>
+    </div>
+    <div class="card">
+      <p class="section-title">CONTROL DE ESTIMULACIÓN</p>
+      <div class="control-layout">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 136 136">
+            <circle class="ring-track" cx="68" cy="68" r="56" />
+            <circle id="ringProgress" class="ring-fill" cx="68" cy="68" r="56"
+                    stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+          </svg>
+          <div class="ring-text">
+            <div id="ringMain" class="ring-main">LISTO</div>
+            <div id="ringSub" class="ring-sub"></div>
+            <div id="ringPulses" class="ring-pulses"></div>
+          </div>
+        </div>
+        <div class="btns-grid">
+          <button class="btn-action btn-start" data-cmd="start" disabled>▶ Iniciar</button>
+          <button class="btn-action btn-pause" data-cmd="pause" disabled>⏸ Pausar</button>
+          <button class="btn-action btn-resume" data-cmd="resume" disabled>⏯ Reanudar</button>
+          <button class="btn-action btn-stop" data-cmd="stop" disabled>⏹ Detener</button>
+        </div>
+      </div>
+      <div class="status-strip" id="deviceStatus">Equipo en espera · Enlaza por BLE para iniciar</div>
+    </div>
+  </section>
+
+  <section id="tabSesiones" class="tab-panel hidden">
+    <div class="card">
+      <div class="sess-head">
+        <p class="section-title">SESIONES EN MEMORIA</p>
+        <button id="btnReadSessions" class="btn-small" disabled>Leer ESP32</button>
+      </div>
+      <div class="sess-stats" id="sessStats">0 sesiones · 0 pulsos · 0 min</div>
+      <table class="sess-table">
+        <thead><tr><th>#</th><th>Protocolo</th><th>Dur.</th><th>Pulsos</th><th>Estado</th></tr></thead>
+        <tbody id="sessBody"><tr><td colspan="5" class="empty">Sin sesiones en memoria</td></tr></tbody>
+      </table>
+      <div class="eval-strip">
+        <span id="evalSummary">Encuestas hoy: 0</span>
+        <button id="btnSurvey" class="btn-small">+ Encuesta</button>
+      </div>
+      <button id="btnFlush" class="btn-primary mt" disabled>Exportar sesiones y limpiar</button>
+      <button id="btnForceEmail" class="btn-teal mt">Exportar ficha del paciente</button>
+    </div>
+  </section>
+
+  <section id="tabPaciente" class="tab-panel hidden">
+    <div class="card">
+      <p class="section-title">FICHA CLÍNICA DEL PACIENTE</p>
+      <label>Nombre completo *</label><input id="patName" type="text">
+      <div class="row">
+        <div><label>Edad *</label><input id="patAge" type="number"></div>
+        <div><label>Médico tratante</label><input id="patDoctor" type="text"></div>
+      </div>
+      <label>Diagnóstico</label><input id="patDiag" type="text">
+      <label>Nivel de dolor previo (EVA 1-10): <span id="evaVal">5/10</span></label>
+      <input id="patEva" type="range" min="1" max="10" value="5">
+      <label>Síntomas / Notas para el médico</label>
+      <textarea id="patNotes" rows="4"></textarea>
+      <button id="btnSavePatient" class="btn-primary mt">Guardar datos del paciente</button>
+    </div>
+  </section>
+
+  <section id="tabMonitor" class="tab-panel hidden">
+    <div class="card">
+      <p class="section-title teal-title">EXPORTACIÓN AUTOMÁTICA ACTIVA</p>
+      <p class="muted">Destino médico: mp9447927@gmail.com<br>
+      Modo: Remitente temporal automático (sin login)</p>
+      <button id="btnLogout" class="btn-rose mt">Cerrar sesión de paciente</button>
+    </div>
+    <div class="card">
+      <p class="section-title">MONITOR DE TELEMETRÍA</p>
+      <div id="logBox" class="log-box"></div>
+    </div>
+    <div class="card">
+      <p class="section-title">RESPALDO DE BASE DE DATOS</p>
+      <p class="muted">Guarda un archivo con todos tus usuarios y sesiones.</p>
+      <button id="btnExportDB" class="btn-teal mt">⬇ Exportar base de datos</button>
+      <label class="btn-small mt file-btn">
+        ⬆ Importar base de datos
+        <input id="importDB" type="file" accept="application/json" hidden>
+      </label>
+    </div>
+  </section>
+
+  <nav id="bottomNav">
+    <button class="nav-btn active" data-tab="terapia">⚡<span>Terapia</span></button>
+    <button class="nav-btn" data-tab="sesiones">📊<span>Sesiones</span></button>
+    <button class="nav-btn" data-tab="paciente">🩺<span>Paciente</span></button>
+    <button class="nav-btn" data-tab="monitor">📡<span>Monitor</span></button>
+  </nav>
+</main>
+
+<div id="surveyModal" class="modal hidden">
+  <div class="modal-card">
+    <h2>🩺 EVALUACIÓN DE SESIÓN</h2>
+    <p class="muted" id="surveyProto">Protocolo aplicado</p>
+    <label>1. ¿Qué tanto alivió tus síntomas? (1=nada, 10=total)</label>
+    <div class="scale" id="scaleRelief"></div>
+    <label>2. ¿Qué tan cómodo fue? (1=muy incómodo, 10=muy cómodo)</label>
+    <div class="scale" id="scaleComfort"></div>
+    <button id="btnSaveSurvey" class="btn-primary mt">Guardar evaluación</button>
+    <button id="btnSkipSurvey" class="btn-ghost mt">Omitir</button>
+  </div>
+</div>
+
+<script>
+// ==================== DB: IndexedDB ====================
+const DB_NAME = "tms3db"; const DB_VERSION = 1; let dbPromise = null;
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("users")) {
+        const u = db.createObjectStore("users", { keyPath: "id", autoIncrement: true });
+        u.createIndex("username", "username", { unique: true });
+      }
+      if (!db.objectStoreNames.contains("sessions")) {
+        const s = db.createObjectStore("sessions", { keyPath: "id", autoIncrement: true });
+        s.createIndex("userId", "userId"); s.createIndex("date", "date");
+      }
+      if (!db.objectStoreNames.contains("evaluations")) {
+        const ev = db.createObjectStore("evaluations", { keyPath: "id", autoIncrement: true });
+        ev.createIndex("userId", "userId"); ev.createIndex("date", "date");
+      }
+    };
+    req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+  });
+  return dbPromise;
+}
+async function dbAddUser(u) { const db = await openDB(); return new Promise((res, rej) => {
+  const tx = db.transaction("users", "readwrite");
+  tx.objectStore("users").add(u).onsuccess = (e) => res(e.target.result);
+  tx.onerror = () => rej(tx.error); }); }
+async function dbGetUserByUsername(n) { const db = await openDB(); return new Promise((res) => {
+  const idx = db.transaction("users").objectStore("users").index("username");
+  idx.get(n.toLowerCase()).onsuccess = (e) => res(e.target.result || null); }); }
+async function dbGetUserById(id) { const db = await openDB(); return new Promise((res) => {
+  db.transaction("users").objectStore("users").get(id).onsuccess =
+    (e) => res(e.target.result || null); }); }
+async function dbUpdateUser(u) { const db = await openDB(); return new Promise((res) => {
+  const tx = db.transaction("users", "readwrite");
+  tx.objectStore("users").put(u).onsuccess = () => res(); }); }
+async function dbLogSession(userId, s, date) { const db = await openDB();
+  const tx = db.transaction("sessions", "readwrite");
+  tx.objectStore("sessions").add({ userId, date, ...s, createdAt: new Date().toISOString() }); }
+async function dbLogEvaluation(ev) { const db = await openDB();
+  const tx = db.transaction("evaluations", "readwrite");
+  tx.objectStore("evaluations").add({ ...ev, createdAt: new Date().toISOString() }); }
+async function dbGetEvalsByDate(userId, date) { const db = await openDB(); return new Promise((res) => {
+  const idx = db.transaction("evaluations").objectStore("evaluations").index("userId");
+  const arr = [];
+  idx.openCursor(IDBKeyRange.only(userId)).onsuccess = (e) => {
+    const c = e.target.result;
+    if (c) { if (c.value.date === date) arr.push(c.value); c.continue(); }
+    else res(arr); }; }); }
+async function dbGetAllUsers() { const db = await openDB(); return new Promise((res) => {
+  const arr = [];
+  db.transaction("users").objectStore("users").openCursor().onsuccess = (e) => {
+    const c = e.target.result;
+    if (c) { arr.push(c.value); c.continue(); } else res(arr); }; }); }
+async function dbGetAllSessions() { const db = await openDB(); return new Promise((res) => {
+  const arr = [];
+  db.transaction("sessions").objectStore("sessions").openCursor().onsuccess = (e) => {
+    const c = e.target.result;
+    if (c) { arr.push(c.value); c.continue(); } else res(arr); }; }); }
+async function dbGetAllEvals() { const db = await openDB(); return new Promise((res) => {
+  const arr = [];
+  db.transaction("evaluations").objectStore("evaluations").openCursor().onsuccess = (e) => {
+    const c = e.target.result;
+    if (c) { arr.push(c.value); c.continue(); } else res(arr); }; }); }
+async function dbClearAll() { const db = await openDB();
+  const tx = db.transaction(["users","sessions","evaluations"], "readwrite");
+  tx.objectStore("users").clear(); tx.objectStore("sessions").clear();
+  tx.objectStore("evaluations").clear();
+  return new Promise((r) => tx.oncomplete = r); }
+
+// ==================== HASH ====================
+async function hashPassword(p) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(p), { name: "PBKDF2" }, false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" }, key, 256);
+  const out = new Uint8Array(salt.length + bits.byteLength);
+  out.set(salt, 0); out.set(new Uint8Array(bits), salt.length);
+  return btoa(String.fromCharCode(...out));
+}
+async function verifyPassword(p, stored) {
+  try {
+    const data = Uint8Array.from(atob(stored), (c) => c.charCodeAt(0));
+    const salt = data.slice(0, 16), exp = data.slice(16);
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(p), { name: "PBKDF2" }, false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" }, key, 256);
+    const got = new Uint8Array(bits);
+    if (got.length !== exp.length) return false;
+    let diff = 0; for (let i = 0; i < got.length; i++) diff |= got[i] ^ exp[i];
+    return diff === 0;
+  } catch { return false; }
+}
+
+// ==================== ESTADO ====================
+const state = { user: null, selectedMode: 0, protocolsLocked: false,
+  sessions: [], livePulses: 0, wasActive: false, lastMode: 0,
+  finishUntil: 0, finishCompleted: true, finishPct: 100,
+  rxBuf: "", rxTime: 0, surveyMode: 0 };
+const clock = { active: false, paused: false, total: 0, baseRem: 0, baseT: 0 };
+const PROTOCOLS = {
+  0: { title: "Migraña con aura", sub: "sTMS · Pulso simple · 1 Hz", icon: "⚡" },
+  1: { title: "Migraña crónica", sub: "rTMS · Repetitiva · 10 Hz", icon: "🔄" },
+  2: { title: "Prevención", sub: "Profiláctico · Mantenimiento", icon: "🛡" },
+};
+const MODE_NAMES = { 0: "Migraña con aura (sTMS)", 1: "Migraña crónica (rTMS)", 2: "Prevención (Profiláctico)" };
+const RECIPIENT_EMAIL = "mp9447927@gmail.com";
+const FORM_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nowMs = () => performance.now();
+
+// ==================== CLOCK ====================
+function clockRemaining() {
+  if (clock.active && !clock.paused) return Math.max(0, clock.baseRem - (nowMs() - clock.baseT) / 1000);
+  return clock.baseRem;
+}
+function clockSync(active, paused, rem, total = 0) {
+  rem = Math.max(0, Number(rem) || 0);
+  const willRun = active && !paused;
+  const hardSync = active !== clock.active || paused !== clock.paused ||
+    !willRun || Math.abs(clockRemaining() - rem) > 1.2;
+  if (hardSync) { clock.baseRem = rem; clock.baseT = nowMs(); }
+  clock.active = active; clock.paused = paused;
+  if (total > 0) clock.total = Number(total);
+}
+function clockPct() {
+  if (!clock.active || clock.total <= 0) return 0;
+  return Math.max(0, Math.min(100, (1 - clockRemaining() / clock.total) * 100));
+}
+
+// ==================== LOG ====================
+function log(msg) {
+  const box = $("logBox"); if (!box) return;
+  const ts = new Date().toLocaleTimeString();
+  const cls = msg.startsWith("❌") ? "err" : msg.startsWith("✅") ? "ok" : msg.startsWith("⚠") ? "warn" : "";
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = `[${ts}] ${msg}`;
+  box.appendChild(line);
+  while (box.children.length > 200) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ==================== AUTH ====================
+document.querySelectorAll(".tab-auth").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-auth").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("authLogin").classList.toggle("hidden", btn.dataset.auth !== "login");
+    $("authRegister").classList.toggle("hidden", btn.dataset.auth !== "register");
+  };
+});
+
+$("btnLogin").onclick = async () => {
+  const u = $("loginUser").value.trim().toLowerCase();
+  const p = $("loginPwd").value;
+  const msg = $("loginMsg"); msg.className = "msg"; msg.textContent = "";
+  if (!u) { msg.className = "msg error"; msg.textContent = "Ingresa tu usuario."; return; }
+  const row = await dbGetUserByUsername(u);
+  if (!row) { msg.className = "msg error"; msg.textContent = "Usuario no encontrado."; return; }
+  const ok = await verifyPassword(p, row.passwordHash);
+  if (!ok) { msg.className = "msg error"; msg.textContent = "Contraseña incorrecta."; return; }
+  state.user = row;
+  localStorage.setItem("tms_session", u);
+  enterDashboard();
+};
+
+$("btnRegister").onclick = async () => {
+  const u = $("regUser").value.trim().toLowerCase();
+  const p = $("regPwd").value;
+  const name = $("regName").value.trim();
+  const age = $("regAge").value.trim();
+  const doc = $("regDoctor").value.trim();
+  const diag = $("regDiag").value.trim() || "Migraña con aura";
+  const msg = $("regMsg"); msg.className = "msg"; msg.textContent = "";
+
+  const fail = (t) => { msg.className = "msg error"; msg.textContent = t; };
+  if (!/^[a-z0-9_.-]{3,32}$/.test(u)) return fail("Usuario: 3-32 caracteres (a-z, 0-9, _ . -)");
+  if (p.length < 6) return fail("Contraseña mínimo 6 caracteres.");
+  if (!name) return fail("Nombre completo obligatorio.");
+  if (!age || !/^\d+$/.test(age) || +age < 1 || +age > 120) return fail("Edad válida (1-120).");
+
+  const exists = await dbGetUserByUsername(u);
+  if (exists) return fail("Ese usuario ya existe.");
+  const passwordHash = await hashPassword(p);
+  try {
+    const id = await dbAddUser({
+      username: u, passwordHash, fullName: name, age, diagnosis: diag,
+      doctorName: doc, evaPain: 5, clinicalNotes: "",
+      createdAt: new Date().toISOString(),
+    });
+    state.user = await dbGetUserById(id);
+    localStorage.setItem("tms_session", u);
+    enterDashboard();
+  } catch (e) { fail("Error creando perfil: " + e.message); }
+};
+
+// ==================== DASHBOARD ====================
+function enterDashboard() {
+  $("viewAuth").classList.add("hidden");
+  $("viewDashboard").classList.remove("hidden");
+  $("header").classList.remove("hidden");
+  const name = state.user.fullName || state.user.username;
+  $("headerUser").textContent = `👤 ${name}`;
+  buildProtocols();
+  fillPatient();
+  refreshEvalSummary();
+  log(`Sesión iniciada: ${state.user.username}`);
+  setInterval(renderRing, 100);
+  startAutoFlush();
+}
+
+function buildProtocols() {
+  const wrap = $("protocolList"); wrap.innerHTML = "";
+  Object.keys(PROTOCOLS).forEach((k) => {
+    const p = PROTOCOLS[k]; const mid = Number(k);
+    const card = document.createElement("div");
+    card.className = "proto" + (mid === state.selectedMode ? " selected" : "");
+    card.innerHTML = `<span class="proto-radio">${mid === state.selectedMode ? "●" : "○"}</span>
+      <span style="font-size:18px">${p.icon}</span>
+      <div class="proto-info"><strong>${p.title}</strong><small>${p.sub}</small></div>`;
+    card.onclick = () => {
+      if (state.protocolsLocked) return log("No puedes cambiar de protocolo durante la sesión.");
+      state.selectedMode = mid; buildProtocols();
+      sendCmd(`mode:${mid}`);
+    };
+    wrap.appendChild(card);
+  });
+  $("lockHint").textContent = state.protocolsLocked ? "🔒 En curso" : "";
+}
+
+function fillPatient() {
+  const u = state.user;
+  $("patName").value = u.fullName || "";
+  $("patAge").value = u.age || "";
+  $("patDoctor").value = u.doctorName || "";
+  $("patDiag").value = u.diagnosis || "Migraña con aura";
+  $("patEva").value = u.evaPain || 5;
+  $("evaVal").textContent = `${u.evaPain || 5}/10`;
+  $("patNotes").value = u.clinicalNotes || "";
+}
+$("patEva").oninput = (e) => $("evaVal").textContent = `${e.target.value}/10`;
+
+$("btnSavePatient").onclick = async () => {
+  const name = $("patName").value.trim(); const age = $("patAge").value.trim();
+  if (!name || !age) return alert("Nombre y edad obligatorios.");
+  if (!/^\d+$/.test(age) || +age < 1 || +age > 120) return alert("Edad válida (1-120).");
+  state.user.fullName = name;
+  state.user.age = age;
+  state.user.diagnosis = $("patDiag").value.trim();
+  state.user.doctorName = $("patDoctor").value.trim();
+  state.user.evaPain = +$("patEva").value;
+  state.user.clinicalNotes = $("patNotes").value.trim();
+  await dbUpdateUser(state.user);
+  $("headerUser").textContent = `👤 ${name}`;
+  log("✅ Ficha clínica actualizada.");
+  alert("Datos guardados.");
+};
+
+$("btnLogout").onclick = async () => {
+  await disconnectBLE();
+  localStorage.removeItem("tms_session");
+  state.user = null;
+  $("viewDashboard").classList.add("hidden");
+  $("header").classList.add("hidden");
+  $("viewAuth").classList.remove("hidden");
+  location.reload();
+};
+
+// NAV
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["terapia","sesiones","paciente","monitor"].forEach((t) =>
+      $("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== btn.dataset.tab));
+  };
+});
+
+// ==================== ANILLO ====================
+function renderRing() {
+  const rem = clockRemaining();
+  const main = $("ringMain"), sub = $("ringSub"), pulses = $("ringPulses"), ring = $("ringProgress");
+  const pulsesN = state.livePulses;
+  pulses.textContent = `${pulsesN} ${pulsesN === 1 ? "pulso" : "pulsos"}`;
+  const C = 2 * Math.PI * 56;
+
+  if (clock.active) {
+    const s = Math.ceil(rem - 1e-9);
+    const mm = Math.floor(s / 60), ss = s % 60;
+    main.textContent = `${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
+    if (clock.paused) { sub.textContent = "EN PAUSA"; ring.style.stroke = "var(--amber)"; }
+    else { sub.textContent = "EN CURSO"; ring.style.stroke = "var(--teal)"; }
+    ring.style.strokeDashoffset = C * (1 - clockPct() / 100);
+  } else if (Date.now() < state.finishUntil) {
+    main.textContent = "FIN"; sub.textContent = state.finishCompleted ? "SESIÓN COMPLETA" : "SESIÓN DETENIDA";
+    ring.style.stroke = state.finishCompleted ? "var(--teal)" : "var(--amber)";
+    ring.style.strokeDashoffset = C * (1 - state.finishPct / 100);
+  } else {
+    main.textContent = "LISTO"; sub.textContent = PROTOCOLS[state.selectedMode].title;
+    ring.style.stroke = "var(--primary)";
+    ring.style.strokeDashoffset = C;
+  }
+}
+
+// ==================== BLE ====================
+const CMD_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const NOTIFY_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+let bleDevice = null, cmdChar = null, notifyChar = null;
+
+$("btnConnect").onclick = async () => {
+  if (bleDevice && bleDevice.gatt.connected) { await disconnectBLE(); return; }
+  if (!navigator.bluetooth) return alert("Web Bluetooth no soportado. Usa Chrome en Android.");
+  $("btnConnect").disabled = true;
+  try {
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "TMS-ESP32" }],
+      optionalServices: [SERVICE_UUID],
+    });
+    bleDevice.addEventListener("gattserverdisconnected", onBLELost);
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    cmdChar = await service.getCharacteristic(CMD_UUID);
+    notifyChar = await service.getCharacteristic(NOTIFY_UUID);
+    await notifyChar.startNotifications();
+    notifyChar.addEventListener("characteristicvaluechanged", onNotify);
+    log("✅ Enlazado a TMS-ESP32");
+    $("bleStatus").textContent = "● BLE OK"; $("bleStatus").className = "ble-status on";
+    $("btnConnect").textContent = "🔓 Soltar";
+    setActionsEnabled(true);
+    const today = new Date().toISOString().slice(0, 10);
+    await sendCmd(`setdate:${today}`, true);
+    await sleep(250);
+    await sendCmd("get_status", true);
+  } catch (e) { log("❌ Error BLE: " + e.message); $("btnConnect").disabled = false; }
+};
+
+function onBLELost() {
+  log("⚠️ Conexión BLE perdida.");
+  bleDevice = null; cmdChar = null; notifyChar = null;
+  $("bleStatus").textContent = "● OFF"; $("bleStatus").className = "ble-status off";
+  $("btnConnect").textContent = "🔗 Enlazar"; $("btnConnect").disabled = false;
+  setActionsEnabled(false);
+  $("deviceStatus").textContent = "Equipo en espera · Enlaza por BLE para iniciar";
+}
+
+async function disconnectBLE() {
+  try {
+    if (notifyChar) await notifyChar.stopNotifications().catch(() => {});
+    if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+  } catch {}
+  bleDevice = null; cmdChar = null; notifyChar = null;
+  $("bleStatus").textContent = "● OFF"; $("bleStatus").className = "ble-status off";
+  $("btnConnect").textContent = "🔗 Enlazar"; $("btnConnect").disabled = false;
+  setActionsEnabled(false);
+  log("Desenlazado.");
+}
+
+function onNotify(ev) {
+  const chunk = new TextDecoder().decode(ev.target.value);
+  const t = performance.now() / 1000;
+  if (t - state.rxTime > 1.5) state.rxBuf = "";
+  state.rxTime = t;
+  const full = state.rxBuf + chunk;
+  let parsed = null;
+  try { parsed = JSON.parse(full); } catch {}
+  if (parsed === null) { state.rxBuf = full; if (state.rxBuf.length > 8192) state.rxBuf = ""; return; }
+  state.rxBuf = "";
+  if (Array.isArray(parsed)) { state.sessions = parsed; log(`[BLE] ${parsed.length} sesión(es).`); updateSessTable(); }
+  else updateTelemetry(parsed);
+}
+
+function updateTelemetry(s) {
+  const active = !!s.active, paused = !!s.paused;
+  const total = +s.total_duration || 0;
+  const elapsed = +s.elapsed || 0;
+  const remaining = s.remaining != null ? +s.remaining : Math.max(0, total - elapsed);
+  const mode = s.mode != null ? s.mode : 0;
+  state.livePulses = +s.pulses || 0;
+  const prevRem = clockRemaining(), prevPct = clockPct();
+  clockSync(active, paused, remaining, total);
+
+  if (active) { state.wasActive = true; state.lastMode = mode; }
+  else if (state.wasActive) {
+    state.wasActive = false;
+    state.finishCompleted = prevRem <= 3.0;
+    state.finishPct = state.finishCompleted ? 100 : prevPct;
+    state.finishUntil = Date.now() + 6000;
+    state.protocolsLocked = false; buildProtocols();
+    log("🩺 Sesión finalizada: abre la encuesta.");
+    openSurvey(state.lastMode);
+  }
+  state.protocolsLocked = active; buildProtocols();
+
+  if (!active && mode !== state.selectedMode && PROTOCOLS[mode]) {
+    state.selectedMode = mode; buildProtocols();
+  }
+  const modeName = MODE_NAMES[mode] || "?";
+  $("deviceStatus").textContent = active
+    ? `${paused ? "⏸ Pausada" : "▶ Activa"} · ${modeName} · ${state.livePulses} pulsos`
+    : `Reposo · Protocolo: ${modeName}`;
+}
+
+async function sendCmd(cmd, silent = false) {
+  if (!cmdChar || !bleDevice?.gatt?.connected) {
+    if (!silent) log("Sin conexión BLE."); return;
+  }
+  try {
+    await cmdChar.writeValue(new TextEncoder().encode(cmd));
+    if (silent) return;
+    log(`[CMD] ${cmd}`);
+    if (["start","pause","resume","stop"].includes(cmd) || cmd.startsWith("mode:")) {
+      await sleep(150); await sendCmd("get_status", true);
+    }
+  } catch (e) { if (!silent) log("❌ Error cmd: " + e.message); }
+}
+
+function setActionsEnabled(on) {
+  document.querySelectorAll(".btn-action").forEach((b) => b.disabled = !on);
+  $("btnReadSessions").disabled = !on;
+  $("btnFlush").disabled = !on;
+}
+
+document.querySelectorAll(".btn-action").forEach((btn) => {
+  btn.onclick = () => sendCmd(btn.dataset.cmd);
+});
+$("btnReadSessions").onclick = () => sendCmd("get_sessions");
+
+// ==================== SESIONES ====================
+function updateSessTable() {
+  const tbody = $("sessBody"); tbody.innerHTML = "";
+  let totalSec = 0, totalPulses = 0;
+  if (!state.sessions.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Sin sesiones en memoria</td></tr>';
+  } else {
+    state.sessions.forEach((s, i) => {
+      const secs = +s.duration || 0, pulses = +s.pulses || 0;
+      totalSec += secs; totalPulses += pulses;
+      const mm = Math.floor(secs / 60), ss = Math.floor(secs % 60);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${i+1}</td><td>${MODE_NAMES[s.mode] || "?"}</td>
+        <td>${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}</td>
+        <td>${pulses}</td><td>${s.interrupted ? "Interrump." : "OK"}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  $("sessStats").textContent = `${state.sessions.length} ${state.sessions.length === 1 ? "sesión" : "sesiones"} · ${totalPulses} pulsos · ${Math.round(totalSec/60)} min`;
+}
+
+async function refreshEvalSummary() {
+  if (!state.user) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const evals = await dbGetEvalsByDate(state.user.id, today);
+  $("evalSummary").textContent = evals.length
+    ? `Encuestas hoy: ${evals.length} (Últ: Alivio ${evals[evals.length-1].reliefScore}/10)`
+    : "Encuestas post-sesión hoy: 0";
+}
+
+// ==================== ENCUESTA ====================
+let surveyRelief = 7, surveyComfort = 8;
+function buildScale(el, current, setter) {
+  el.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    const b = document.createElement("button");
+    b.textContent = i;
+    if (i === current) b.classList.add("selected");
+    b.onclick = () => { setter(i); buildScale(el, i, setter); };
+    el.appendChild(b);
+  }
+}
+function openSurvey(mode) {
+  state.surveyMode = mode;
+  $("surveyProto").textContent = `Protocolo: ${MODE_NAMES[mode] || "TMS"}`;
+  buildScale($("scaleRelief"), surveyRelief, (v) => surveyRelief = v);
+  buildScale($("scaleComfort"), surveyComfort, (v) => surveyComfort = v);
+  $("surveyModal").classList.remove("hidden");
+}
+$("btnSkipSurvey").onclick = () => $("surveyModal").classList.add("hidden");
+$("btnSaveSurvey").onclick = async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  await dbLogEvaluation({
+    userId: state.user.id, date: today, mode: state.surveyMode,
+    reliefScore: surveyRelief, comfortScore: surveyComfort,
+  });
+  log(`📝 Encuesta: Alivio ${surveyRelief}/10 · Comodidad ${surveyComfort}/10`);
+  refreshEvalSummary();
+  $("surveyModal").classList.add("hidden");
+};
+$("btnSurvey").onclick = () => openSurvey(state.selectedMode);
+
+// ==================== EXPORT EMAIL ====================
+async function sendReport(force = false) {
+  const user = state.user;
+  const today = new Date().toISOString().slice(0, 10);
+  const evals = await dbGetEvalsByDate(user.id, today);
+  const sessions = state.sessions;
+  if (!force && !sessions.length && !evals.length) { log("ℹ️ Sin datos para exportar."); return true; }
+
+  const token = Math.random().toString(36).slice(2, 10).toUpperCase();
+  const payload = {
+    _subject: `[TMS 3.0] Exportación Paciente: ${user.fullName || user.username} | ${today}`,
+    _template: "table", _captcha: "false",
+    email: `paciente.${user.username}.${token.toLowerCase()}@tms3-temp.org`,
+    Fecha_y_Hora_Exportacion: new Date().toLocaleString(),
+    ID_Envio_Temporal: `TMS-${token}`,
+    Usuario_Sistema: user.username,
+    Nombre_Completo_Paciente: user.fullName || user.username,
+    Edad: `${user.age || "?"} años`,
+    Diagnostico: user.diagnosis || "?",
+    Medico_Tratante: user.doctorName || "No asignado",
+    Dolor_Previo_EVA: `${user.evaPain || 5}/10`,
+    Notas_Clinicas: user.clinicalNotes || "Sin observaciones.",
+    Sesiones_Registradas: sessions.length
+      ? sessions.map((s,i) => `#${i+1}: ${MODE_NAMES[s.mode]||"?"} | ${s.duration}s | ${s.pulses} pulsos | ${s.interrupted?"INTERRUMPIDA":"OK"}`).join("\n")
+      : "Sin sesiones nuevas.",
+    Encuestas_Post_Sesion: evals.length
+      ? evals.map((e,i) => `#${i+1}: Alivio ${e.reliefScore}/10 · Comodidad ${e.comfortScore}/10`).join("\n")
+      : "Sin evaluaciones hoy.",
+  };
+  try {
+    const r = await fetch(FORM_URL, {
+      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (j.success === true || j.success === "true" || r.ok) {
+      log(`✅ Exportado vía cuenta temporal -> ${RECIPIENT_EMAIL}`); return true;
+    }
+    log(`⚠️ Aviso: ${j.message || "respuesta inesperada"}`); return false;
+  } catch (e) { log("❌ Error correo: " + e.message); return false; }
+}
+
+$("btnForceEmail").onclick = async () => {
+  const ok = await sendReport(true);
+  alert(ok ? "Ficha enviada al médico." : "Error: revisa tu conexión o el correo de activación.");
+};
+
+$("btnFlush").onclick = async () => {
+  if (!state.sessions.length) return alert("Primero lee las sesiones del ESP32.");
+  const ok = await sendReport(false);
+  if (ok) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const s of state.sessions) await dbLogSession(state.user.id, s, today);
+    await sendCmd("clear");
+    state.sessions = []; updateSessTable();
+    log("✅ Memoria del ESP32 limpiada.");
+  } else log("⚠️ Se conservan los datos en el ESP32.");
+};
+
+// ==================== AUTO-FLUSH ====================
+function startAutoFlush() {
+  setInterval(async () => {
+    const d = new Date();
+    if (d.getHours() === 23 && d.getMinutes() === 59 && d.getSeconds() < 10) {
+      if (state.user && state.sessions.length) await sendReport(false);
+    }
+  }, 10000);
+}
+
+// ==================== RESPALDO BD ====================
+$("btnExportDB").onclick = async () => {
+  const data = {
+    version: 1, exportedAt: new Date().toISOString(),
+    users: await dbGetAllUsers(),
+    sessions: await dbGetAllSessions(),
+    evaluations: await dbGetAllEvals(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tms3-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  log("💾 Respaldo descargado.");
+};
+
+$("importDB").onchange = async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!confirm("⚠️ Esto BORRARÁ todos los datos actuales y los reemplazará. ¿Continuar?")) return;
+  try {
+    const data = JSON.parse(await file.text());
+    await dbClearAll();
+    const db = await openDB();
+    if (data.users) {
+      const tx = db.transaction("users", "readwrite");
+      data.users.forEach((u) => tx.objectStore("users").put(u));
+    }
+    if (data.sessions) {
+      const tx = db.transaction("sessions", "readwrite");
+      data.sessions.forEach((s) => tx.objectStore("sessions").put(s));
+    }
+    if (data.evaluations) {
+      const tx = db.transaction("evaluations", "readwrite");
+      data.evaluations.forEach((ev) => tx.objectStore("evaluations").put(ev));
+    }
+    log("✅ Respaldo importado. Recargando...");
+    setTimeout(() => location.reload(), 1000);
+  } catch (err) { alert("Error importando: " + err.message); }
+};
+
+// ==================== AUTOLOGIN ====================
+(async () => {
+  const saved = localStorage.getItem("tms_session");
+  if (saved) {
+    const u = await dbGetUserByUsername(saved);
+    if (u) { state.user = u; enterDashboard(); return; }
+    localStorage.removeItem("tms_session");
+  }
+  log("TMS 3.0 listo. Enlaza el ESP32 cuando quieras.");
+})();
+</script>
+</body>
+</html>
